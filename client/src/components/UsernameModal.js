@@ -1,6 +1,6 @@
-import { memo, useEffect, useRef } from 'react';
-import Button from './Button';
-import { ImCheckmark } from 'react-icons/im';
+import { useEffect, useRef } from "react";
+import { ImCheckmark } from "react-icons/im";
+import Button from "./Button";
 
 const UsernameModal = ({
   socketUsername,
@@ -18,7 +18,7 @@ const UsernameModal = ({
       <div className="mt-8 flex">
         <input
           ref={inputRef}
-          style={{ fontSize: '16px', padding: '10px 15px' }}
+          style={{ fontSize: "16px", padding: "10px 15px" }}
           className="grow mr-2"
           type="text"
           value={socketUsername}
@@ -39,4 +39,4 @@ const UsernameModal = ({
   );
 };
 
-export default memo(UsernameModal);
+export default UsernameModal;

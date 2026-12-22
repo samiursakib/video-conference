@@ -1,8 +1,8 @@
-import React, { memo, useState } from 'react';
-import { MdJoinFull, MdLibraryAdd } from 'react-icons/md';
-import { IoEnter, IoLogOut } from 'react-icons/io5';
-import Button from './Button';
-import { findSocket } from '../utils/helper';
+import { useState } from "react";
+import { IoEnter, IoLogOut } from "react-icons/io5";
+import { MdJoinFull, MdLibraryAdd } from "react-icons/md";
+import { findSocket } from "../utils/helper";
+import Button from "./Button";
 
 const Section = ({
   socket,
@@ -17,7 +17,7 @@ const Section = ({
   joinedRooms,
   setJoinedRooms,
 }) => {
-  const [room, setRoom] = useState('');
+  const [room, setRoom] = useState("");
   const enterConference = (conferenceId) => {
     setTransited(true);
     setConferenceId(conferenceId);
@@ -38,7 +38,7 @@ const Section = ({
               // action={'Create'}
               onClick={() => {
                 joinRoom(socket, room, setJoinedRooms);
-                setRoom('');
+                setRoom("");
               }}
               icon={<MdLibraryAdd />}
               disabled={!room}
@@ -106,4 +106,4 @@ const Section = ({
   );
 };
 
-export default memo(Section);
+export default Section;

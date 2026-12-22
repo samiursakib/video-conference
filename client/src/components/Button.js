@@ -1,5 +1,4 @@
-import React, { memo } from 'react';
-import { cn } from '../utils/helper';
+import { cn } from "../utils/helper";
 
 const Button = ({
   className,
@@ -13,12 +12,12 @@ const Button = ({
   return (
     <button
       className={cn([
-        'flex items-center justify-center hover:bg-dim px-1 py-1 space-x-2 hover:cursor-pointer transition-all',
+        "flex items-center justify-center hover:bg-dim px-1 py-1 space-x-2 hover:cursor-pointer transition-all",
         className,
         {
-          'w-full h-full': full,
-          'rounded-full w-[40px] h-[40px]': circle,
-          'rounded-sm h-full': !circle,
+          "w-full h-full": full,
+          "rounded-full w-[40px] h-[40px]": circle,
+          "rounded-sm h-full": !circle,
         },
       ])}
       onClick={onClick}
@@ -30,4 +29,4 @@ const Button = ({
   );
 };
 
-export default memo(Button);
+export default Button;

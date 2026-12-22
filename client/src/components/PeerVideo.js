@@ -1,18 +1,18 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { cn, setVideoRef } from '../utils/helper';
-import Button from './Button';
-import { GoUnmute, GoMute } from 'react-icons/go';
-import { IoVideocamOffOutline, IoVideocamOutline } from 'react-icons/io5';
-import { sendMediaTrackChangedControls } from '../utils/actions';
+import { useEffect, useRef, useState } from "react";
+import { GoMute, GoUnmute } from "react-icons/go";
+import { IoVideocamOffOutline, IoVideocamOutline } from "react-icons/io5";
+import { sendMediaTrackChangedControls } from "../utils/actions";
+import { cn, setVideoRef } from "../utils/helper";
+import Button from "./Button";
 
 const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
   const videoRef = useRef(null);
   const rootDiv = useRef(null);
   const [audioTrackEnabled, setAudioTrackEnabled] = useState(
-    controls?.audioTrackEnabled
+    controls?.audioTrackEnabled,
   );
   const [videoTrackEnabled, setVideoTrackEnabled] = useState(
-    controls?.videoTrackEnabled
+    controls?.videoTrackEnabled,
   );
   useEffect(() => {
     setVideoRef(videoRef, stream);
@@ -31,7 +31,7 @@ const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
     sendMediaTrackChangedControls(
       socket,
       { audioTrackEnabled: !audioTrackEnabled, videoTrackEnabled },
-      conferenceId
+      conferenceId,
     );
   };
   const handleCameraOnOff = () => {
@@ -42,7 +42,7 @@ const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
     sendMediaTrackChangedControls(
       socket,
       { audioTrackEnabled, videoTrackEnabled: !videoTrackEnabled },
-      conferenceId
+      conferenceId,
     );
   };
   return (
@@ -58,9 +58,9 @@ const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
             <div className="flex">
               <Button
                 className={cn([
-                  'hover:bg-transparent text-white/50 hover:cursor-default',
+                  "hover:bg-transparent text-white/50 hover:cursor-default",
                   {
-                    'hover:text-[#fff] hover:cursor-pointer': own,
+                    "hover:text-[#fff] hover:cursor-pointer": own,
                   },
                 ])}
                 onClick={handleCameraOnOff}
@@ -76,8 +76,8 @@ const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
               />
               <Button
                 className={cn([
-                  'hover:bg-transparent text-white/50 hover:cursor-default',
-                  { 'hover:text-[#fff] hover:cursor-pointer': own },
+                  "hover:bg-transparent text-white/50 hover:cursor-default",
+                  { "hover:text-[#fff] hover:cursor-pointer": own },
                 ])}
                 onClick={handleMuteUnmute}
                 icon={audioTrackEnabled ? <GoUnmute /> : <GoMute />}
@@ -92,4 +92,4 @@ const PeerVideo = ({ peer, stream, own, socket, conferenceId, controls }) => {
   );
 };
 
-export default memo(PeerVideo);
+export default PeerVideo;

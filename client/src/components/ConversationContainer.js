@@ -1,11 +1,11 @@
-import React, { memo, useState, useRef, useEffect } from 'react';
-import Message from './Message';
-import avatarSkeletonMale from '../images/avatar-skeleton-male.png';
-import { cn, findSocket } from '../utils/helper';
-import Button from './Button';
-import { IoMdArrowRoundBack } from 'react-icons/io';
-import { BsFillSendFill } from 'react-icons/bs';
-import { scrollToLastMessage, sendMessage } from '../utils/actions';
+import { useEffect, useRef, useState } from "react";
+import { BsFillSendFill } from "react-icons/bs";
+import { IoMdArrowRoundBack } from "react-icons/io";
+import avatarSkeletonMale from "../images/avatar-skeleton-male.png";
+import { scrollToLastMessage, sendMessage } from "../utils/actions";
+import { cn, findSocket } from "../utils/helper";
+import Button from "./Button";
+import Message from "./Message";
 
 const ConversationContainer = ({
   conversations,
@@ -14,7 +14,7 @@ const ConversationContainer = ({
   socket,
   setConversations,
 }) => {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [scrolledHeight, setScrolledHeight] = useState(0);
   const [scrollBottom, setScrollBottom] = useState(true);
   const messageEndRef = useRef(null);
@@ -48,7 +48,7 @@ const ConversationContainer = ({
                   <Message
                     key={id}
                     sender={
-                      foundSocket?.username === 'username'
+                      foundSocket?.username === "username"
                         ? foundSocket?.id
                         : foundSocket?.username
                     }
@@ -67,9 +67,9 @@ const ConversationContainer = ({
         )}
         <Button
           className={cn([
-            '-rotate-90 fixed bottom-20 right-24',
+            "-rotate-90 fixed bottom-20 right-24",
             {
-              'hidden hover:cursor-pointer': scrolledHeight <= 100,
+              "hidden hover:cursor-pointer": scrolledHeight <= 100,
             },
           ])}
           onClick={() => setScrollBottom((prev) => !prev)}
@@ -92,7 +92,7 @@ const ConversationContainer = ({
               message,
               conferenceId,
               setMessage,
-              setConversations
+              setConversations,
             )
           }
           icon={<BsFillSendFill />}
@@ -104,4 +104,4 @@ const ConversationContainer = ({
   );
 };
 
-export default memo(ConversationContainer);
+export default ConversationContainer;

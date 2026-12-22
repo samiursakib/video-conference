@@ -1,9 +1,8 @@
-import React, { memo } from 'react';
-import Button from './Button';
-import { IoMdArrowRoundBack } from 'react-icons/io';
-import { AiFillMessage } from 'react-icons/ai';
-import { MdCall, MdCallEnd } from 'react-icons/md';
-import { endCall, startCall } from '../utils/actions';
+import { AiFillMessage } from "react-icons/ai";
+import { IoMdArrowRoundBack } from "react-icons/io";
+import { MdCall, MdCallEnd } from "react-icons/md";
+import { endCall, startCall } from "../utils/actions";
+import Button from "./Button";
 
 const Controls = ({
   setTransited,
@@ -46,7 +45,7 @@ const Controls = ({
               setCalls,
               conferenceId,
               setCallOthersTriggered,
-              setPeersOnConference
+              setPeersOnConference,
             )
           }
           icon={<MdCallEnd />}
@@ -58,4 +57,4 @@ const Controls = ({
   );
 };
 
-export default memo(Controls);
+export default Controls;

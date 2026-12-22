@@ -3,36 +3,35 @@ import {
   useSetUsername,
   useSocketEventListener,
   useSocketInitialization,
-} from './utils/effects';
+} from "./utils/effects";
 
-import { joinRoom, leaveRoom } from './utils/actions';
+import { joinRoom, leaveRoom } from "./utils/actions";
 
-import Section from './components/Section';
-import PeerVideo from './components/PeerVideo';
-import Title from './components/Title';
-import Profile from './components/Profile';
+import PeerVideo from "./components/PeerVideo";
+import Profile from "./components/Profile";
+import Section from "./components/Section";
+import Title from "./components/Title";
 
-import './App.css';
-import { findSocket } from './utils/helper';
-import ConversationContainer from './components/ConversationContainer';
-import Controls from './components/Controls';
-import { useState } from 'react';
-import Modal from './components/Modal';
-import CallerModal from './components/CallerModal';
-import UsernameModal from './components/UsernameModal';
+import { useState } from "react";
+import Controls from "./components/Controls";
+import ConversationContainer from "./components/ConversationContainer";
+import Modal from "./components/Modal";
+import UsernameModal from "./components/UsernameModal";
+import "./output.css";
+import { findSocket } from "./utils/helper";
 
 function App() {
   const [calls, setCalls] = useState({});
-  const [room, setRoom] = useState('');
+  const [room, setRoom] = useState("");
   const [availableUsers, setAvailableUsers] = useState([]);
   const [availableRooms, setAvailableRooms] = useState([]);
   const [joinedRooms, setJoinedRooms] = useState([]);
-  const [conferenceId, setConferenceId] = useState('');
+  const [conferenceId, setConferenceId] = useState("");
   const [transited, setTransited] = useState(false);
   const [peersOnConference, setPeersOnConference] = useState({});
   const [peerIdsOnConference, setPeerIdsOnConference] = useState([]);
   const [callOthersTriggered, setCallOthersTriggered] = useState(false);
-  const [socketUsername, setSocketUsername] = useState('');
+  const [socketUsername, setSocketUsername] = useState("");
   const [isConversationOpen, setIsConversationOpen] = useState(true);
   const [conversations, setConversations] = useState({});
   const [socketsData, setSocketsData] = useState([]);
@@ -42,7 +41,7 @@ function App() {
     useSocketInitialization(socketUsername);
   const { runSetUsername, setRunSetUsername } = useSetUsername(
     socket,
-    socketUsername
+    socketUsername,
   );
   useSocketEventListener(
     socket,
@@ -57,7 +56,7 @@ function App() {
     calls,
     setCalls,
     setConversations,
-    setSocketsData
+    setSocketsData,
   );
   useCallOthers(
     socket,
@@ -67,7 +66,7 @@ function App() {
     peerIdsOnConference,
     setPeersOnConference,
     setCalls,
-    setTransited
+    setTransited,
   );
 
   const commonProps = {
@@ -86,13 +85,13 @@ function App() {
   };
   const usersProps = {
     ...commonProps,
-    title: 'Users',
+    title: "Users",
     list: availableUsers.filter((u) => u !== socket.id),
     forRooms: false,
   };
   const roomsProps = {
     ...commonProps,
-    title: 'Rooms',
+    title: "Rooms",
     list: availableRooms,
     forRooms: true,
   };
@@ -102,9 +101,9 @@ function App() {
     socketUsername: socket?.username,
     conference: !foundSocket
       ? conferenceId
-      : foundSocket?.username === 'username'
-      ? foundSocket?.id
-      : foundSocket?.username,
+      : foundSocket?.username === "username"
+        ? foundSocket?.id
+        : foundSocket?.username,
     transited,
   };
   const profileProps = {
@@ -135,14 +134,14 @@ function App() {
   console.log(peersOnConference, socketsData);
 
   return (
-    <div className="w-full h-screen mx-auto bg-blue text-white text-2xl sm:text-xl">
+    <div className="w-full h-screen mx-auto bg-blue text-white text-2xl sm:text-xl bg-black">
       <div className="flex flex-col h-full">
         <Title {...titleProps} />
         <div className="grow flex flex-col">
           {!transited ? (
             <div className="p-4 sm:p-0 flex flex-col">
               <Profile {...profileProps} />
-              <div className="w-full sm:w-3/5 max-w-screen-lg mx-auto basis-[calc(100vh-8rem)] overflow-auto">
+              <div className="w-full sm:w-3/5 max-w-5xl mx-auto basis-[calc(100vh-8rem)] overflow-auto">
                 <div className="grow flex flex-col">
                   <Section {...usersProps} />
                   <Section {...roomsProps} />
@@ -159,7 +158,7 @@ function App() {
                       <PeerVideo
                         key={key}
                         peer={
-                          foundSocket?.username === 'username'
+                          foundSocket?.username === "username"
                             ? foundSocket?.id
                             : foundSocket?.username
                         }

@@ -1,6 +1,5 @@
-import { memo } from 'react';
-import Button from './Button';
-import { IoClose } from 'react-icons/io5';
+import { IoClose } from "react-icons/io5";
+import Button from "./Button";
 
 const Modal = ({
   isModalOpen,
@@ -26,4 +25,4 @@ const Modal = ({
   ) : null;
 };
 
-export default memo(Modal);
+export default Modal;

@@ -1,5 +1,3 @@
-import React, { memo } from 'react';
-
 const Message = ({ sender, avatar, msg }) => {
   return (
     <li className="p-1 flex gap-2 items-start">
@@ -14,4 +12,4 @@ const Message = ({ sender, avatar, msg }) => {
   );
 };
 
-export default memo(Message);
+export default Message;

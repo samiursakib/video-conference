@@ -1,6 +1,5 @@
-import { memo } from 'react';
-import Button from './Button';
-import { MdCall, MdCallEnd } from 'react-icons/md';
+import { MdCall, MdCallEnd } from "react-icons/md";
+import Button from "./Button";
 
 const CallingAnimation = () => {
   const dot = (
@@ -39,4 +38,4 @@ const CallerModal = () => {
   );
 };
 
-export default memo(CallerModal);
+export default CallerModal;
