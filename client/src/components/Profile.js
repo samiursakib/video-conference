@@ -1,7 +1,7 @@
-import React, { memo, useState } from 'react';
-import { RiEditBoxFill } from 'react-icons/ri';
-import { ImCheckmark } from 'react-icons/im';
-import Button from './Button';
+import { useState } from "react";
+import { ImCheckmark } from "react-icons/im";
+import { RiEditBoxFill } from "react-icons/ri";
+import Button from "./Button";
 
 const Profile = ({
   avatarUrl,
@@ -22,22 +22,25 @@ const Profile = ({
         <img src={avatarUrl} alt={avatarUrl} width="40px" height="40px" />
         <input
           style={{
-            paddingLeft: '15px',
-            fontSize: '20px',
-            border: `1px solid ${hiddenEditInput ? '#33415500' : '#334155ff'}`,
-            cursor: hiddenEditInput ? 'default' : 'text',
+            paddingLeft: "15px",
+            fontSize: "20px",
+            border: `1px solid ${hiddenEditInput ? "#33415500" : "#334155ff"}`,
+            cursor: hiddenEditInput ? "default" : "text",
           }}
           className="w-0 grow pl-2"
           type="text"
+          aria-label="Profile name"
+          maxLength={60}
           value={socketUsername}
           onChange={(e) => setSocketUsername(e.target.value)}
           disabled={hiddenEditInput}
         />
         <Button
+          label={hiddenEditInput ? "Edit name" : "Save profile"}
           className="w-10 h-10"
           onClick={hiddenEditInput ? handleStartEditInput : handleStopEditInput}
           icon={!hiddenEditInput ? <ImCheckmark /> : <RiEditBoxFill />}
-          disabled={!socketUsername}
+          disabled={!hiddenEditInput && !socketUsername}
           circle
         />
       </div>
@@ -45,4 +48,4 @@ const Profile = ({
   );
 };
 
-export default memo(Profile);
+export default Profile;

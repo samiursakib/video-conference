@@ -1,23 +1,26 @@
-import React, { memo } from 'react';
-
-const Title = ({ socketId, socketUsername, conference, transited }) => {
+export default function Title({
+  socketId,
+  socketUsername,
+  conference,
+  transited,
+}) {
   return (
-    <div className="py-1 bg-lightblue basis-16 flex flex-col items-center justify-center gap-1 text-sm">
-      <span className="text-2xl">{socketUsername}</span>
-      <span>
-        {transited ? (
-          conference
-        ) : socketId !== undefined ? (
-          socketId
-        ) : (
-          <span className="flex gap-2">
-            <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
-            Initializing socket...
-          </span>
-        )}
+    <header className="px-4 h-14 shrink-0 bg-lightblue flex items-center justify-between gap-3">
+      <strong className="truncate">
+        {transited ? conference : "Video conference"}
+      </strong>
+      <span className="flex items-center gap-2 text-sm text-slate-300 min-w-0">
+        <span
+          className={
+            socketId
+              ? "size-2 rounded-full bg-teal-300"
+              : "size-2 rounded-full bg-amber-400"
+          }
+        />
+        <span className="truncate">
+          {socketId ? socketUsername || "Guest" : "Connecting…"}
+        </span>
       </span>
-    </div>
+    </header>
   );
-};
-
-export default memo(Title);
+}

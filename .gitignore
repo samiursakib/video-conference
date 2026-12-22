@@ -1,3 +1,7 @@
 /client/node_modules
 /server/node_modules
 /generated-server/node_modules
+/client/build
+.env
+.env.local
+/client/src/output.css

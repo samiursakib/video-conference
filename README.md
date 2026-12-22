@@ -1,57 +1,93 @@
-# Video Conference App
+# Video Conference
 
-A video conference app along with messaging functionality for both private and group conversations.
+React, Socket.IO and PeerJS provide private and group calls with text chat.
+The server forwards chat messages and keeps the participant directory and call
+membership in memory. Participants and room names are visible to other users
+on the same server. Display names are self-selected. Use a trusted deployment
+for private conversations.
 
-## Live View
+## Local development
 
-[Live preview](https://video-conference-client.vercel.app/)
+Use a recent Node.js LTS release with npm. From the repository root install
+both dependency sets, then run each development command in its own terminal.
 
-## Tools Used
-
-![react](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![node](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![express](https://img.shields.io/badge/Express%20js-000000?style=for-the-badge&logo=express&logoColor=white)
-![socketio](https://img.shields.io/badge/Socket.io-010101?&style=for-the-badge&logo=Socket.io&logoColor=white)
-![peerjs](https://img.shields.io/badge/peer.js-orange?style=for-the-badge&logo=https://images.app.goo.gl/2nmuxnYCc1NmzJ6n8)
-
-## Features
-
-- End-to-end message
-- Peer-to-peer audio/video call
-- Creation of custom room
-- Group meeting
-- Preferred username
-- Enable/disable camera
-- Mute/unmute audio
-
-## Usage
-
-To use this web app:
-
-- go to [this url](https://video-conference-client.vercel.app/)
-- wait untill the socket is initialized
-- set username to distinguish from others (optional)
-- wait for others to land on the web app or you can open another instance of this app on another tab/window
-- now you are able to see other users
-- start private communication
-- create room/join existing room to meet up in a group call
-
-## Installation
-
-To run locally, do the following.
-
-```bash
-  1. $ git clone https://github.com/samiursakib/video-conference.git
-  2. $ cd video-conference/server
-  3. $ npm run dev
-  4. go to client/src/utils/effects.js
-  5. comment out existing host and uncomment localhost url
-  6. $ cd video-conference/client
-  7. $ npm start
+```sh
+npm ci --prefix server
+npm ci --prefix client
+npm run dev --prefix server
+npm start --prefix client
 ```
 
-By now you are ready to go!
+Open http://localhost:3000 in two windows. Set distinct names. Use the arrow
+beside a user to open chat, or create a room and have others join and enter it.
+Select Call. Each recipient can accept or reject. Accepting a group call shares
+media with the members who accept that invitation. Each browser captures one
+stream and makes one WebRTC connection per other participant. The most recent
+participant to accept initiates each pair. New room members can participate
+in the next call.
 
-## Screenshots
+Use the microphone and camera controls to disable outgoing tracks. End and
+Back stop capture. Ending a call leaves room membership intact. Use Leave in
+the lobby to exit a room. Refreshing or losing the signaling connection ends
+the call and clears room membership.
 
-![Imgur](https://i.imgur.com/IN8Plsi.png)
+Tailwind runs before start, dev and build. After changing styles or class
+names during development, run `npm run css --prefix client` or
+`npm run css --prefix client -- --watch`. Generated CSS is ignored by Git.
+
+## Configuration and deployment
+
+See [client settings](client/.env.example) and [server settings](server/.env.example).
+For local overrides use client/.env.local and export server variables in the
+process environment, or run `node --env-file=server/.env server/index.js`.
+
+- The development client defaults to http://localhost:8080. Production uses
+  the page origin unless REACT_APP_SERVER_URL is set at build time.
+- Run `npm run build --prefix client`. Set SERVE_CLIENT=1 to serve client/build
+  from the Node server, or serve the bundle separately. Run
+  `npm start --prefix server`. Use one persistent process with HTTP and
+  WebSocket forwarding for both /socket.io/ and /peer/. Set CLIENT_ORIGINS
+  to the comma-separated list of exact browser origins. Use HTTPS outside localhost.
+- Set STUN_URL and supply TURN_URLS plus TURN_SECRET for a TURN REST relay.
+  Configure the same shared secret on the relay. Only the server holds the
+  secret. It issues individual credentials valid for 24 hours. Configure UDP
+  and TLS/TCP URLs for different networks. Without TURN, direct connectivity
+  can fail on restrictive networks.
+- The application has no accounts or access controls. Before exposing a
+  paid relay or public service, restrict access and apply rate limits at
+  the deployment boundary. CORS alone does not authenticate users.
+
+## Regression checks
+
+```sh
+npm test --prefix server
+cd client
+npx playwright install chromium
+npm test
+```
+
+With an installed Chromium browser, skip the browser installation and set
+BROWSER_PATH to its executable. Use `HEADED=1 BROWSER_PATH=/usr/bin/brave npm test`
+for three visible windows. The suite creates a production build and an isolated
+loopback server. For a repeat run against that build use `node tests/run.mjs`.
+Set TEST_TURN_URLS and TEST_TURN_SECRET in the test environment to force and
+verify relay selection. Keep secrets out of source control.
+
+The browser suite uses synthetic camera and microphone input and muted speaker
+output. It checks received audio and video bytes, playback, consent, chat,
+track toggles, cleanup, peer counts, refresh and tab closure. Headless runs
+also check portrait, landscape and desktop layouts.
+
+### Physical device acceptance
+
+1. Use a trusted HTTPS deployment on a laptop and a phone on separate networks.
+   Use headphones. Reject the first call and check that the recipient's camera
+   and microphone remain inactive.
+2. Accept a new call. Confirm intelligible speech in both directions, moving
+   video, lack of local echo and the effect of each device toggle.
+3. Add a third device to a room before starting a group call. Accept on both
+   recipients. Check chat and audio/video on each device. Have one participant
+   leave and confirm the other two can still hear and see each other.
+4. Hang up, refresh and disconnect in separate trials. Confirm the OS camera
+   and microphone indicators switch off for each departing participant and
+   the last remaining participant. Repeat with a relay across networks.

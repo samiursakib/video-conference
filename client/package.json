@@ -3,24 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "clsx": "^2.1.0",
-    "peerjs": "^1.5.2",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-icons": "^5.0.1",
-    "react-scripts": "5.0.1",
-    "socket.io-client": "^4.7.4",
-    "tailwind-merge": "^2.2.2",
-    "web-vitals": "^2.1.4"
+    "clsx": "^2.1.1",
+    "peerjs": "^1.5.5",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-icons": "^5.6.0",
+    "react-scripts": "^5.0.1",
+    "socket.io-client": "^4.8.3",
+    "tailwind-merge": "^3.5.0"
   },
   "scripts": {
     "start": "react-scripts start",
+    "dev": "BROWSER=none react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "test": "node tests/run.mjs",
+    "eject": "react-scripts eject",
+    "css": "tailwindcss -i src/input.css -o src/output.css --minify",
+    "prebuild": "npm run css",
+    "prestart": "npm run css",
+    "predev": "npm run css",
+    "pretest": "REACT_APP_SERVER_URL= GENERATE_SOURCEMAP=false npm run build"
   },
   "eslintConfig": {
     "extends": [
@@ -42,6 +44,12 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "tailwindcss": "^3.4.1"
+    "@tailwindcss/cli": "^4.2.1",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.2.1",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

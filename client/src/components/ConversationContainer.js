@@ -1,11 +1,11 @@
-import React, { memo, useState, useRef, useEffect } from 'react';
-import Message from './Message';
-import avatarSkeletonMale from '../images/avatar-skeleton-male.png';
-import { cn, findSocket } from '../utils/helper';
-import Button from './Button';
-import { IoMdArrowRoundBack } from 'react-icons/io';
-import { BsFillSendFill } from 'react-icons/bs';
-import { scrollToLastMessage, sendMessage } from '../utils/actions';
+import { useEffect, useRef, useState } from "react";
+import { BsFillSendFill } from "react-icons/bs";
+import { IoMdArrowRoundBack } from "react-icons/io";
+import avatarSkeletonMale from "../images/avatar-skeleton-male.png";
+import { scrollToLastMessage, sendMessage } from "../utils/actions";
+import { cn, findSocket } from "../utils/helper";
+import Button from "./Button";
+import Message from "./Message";
 
 const ConversationContainer = ({
   conversations,
@@ -14,12 +14,16 @@ const ConversationContainer = ({
   socket,
   setConversations,
 }) => {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const [scrolledHeight, setScrolledHeight] = useState(0);
   const [scrollBottom, setScrollBottom] = useState(true);
   const messageEndRef = useRef(null);
   const conversationContainer = useRef(null);
 
+  function submit() {
+    if (message.trim())
+      sendMessage(socket, message, conferenceId, setMessage, setConversations);
+  }
   const conversation = conversations[conferenceId];
   useEffect(() => {
     scrollToLastMessage(messageEndRef);
@@ -33,13 +37,16 @@ const ConversationContainer = ({
   };
 
   return (
-    <div className="w-1/3 flex flex-col border-l border-slate-700">
+    <div
+      aria-label="Conversation"
+      className="chat flex flex-col border-l border-slate-700"
+    >
       <div
-        className="basis-[calc(100vh-8rem)] overflow-auto relative"
+        className="min-h-0 grow overflow-auto relative"
         ref={conversationContainer}
         onScroll={onScroll}
       >
-        {conferenceId in conversations ? (
+        {Object.hasOwn(conversations, conferenceId) ? (
           <div className="flex flex-col">
             <ul className="flex flex-col gap-1">
               {conversations[conferenceId].map((m, id) => {
@@ -48,7 +55,7 @@ const ConversationContainer = ({
                   <Message
                     key={id}
                     sender={
-                      foundSocket?.username === 'username'
+                      foundSocket?.username === "username"
                         ? foundSocket?.id
                         : foundSocket?.username
                     }
@@ -67,11 +74,12 @@ const ConversationContainer = ({
         )}
         <Button
           className={cn([
-            '-rotate-90 fixed bottom-20 right-24',
+            "-rotate-90 fixed bottom-20 right-24",
             {
-              'hidden hover:cursor-pointer': scrolledHeight <= 100,
+              "hidden hover:cursor-pointer": scrolledHeight <= 100,
             },
           ])}
+          label="Latest message"
           onClick={() => setScrollBottom((prev) => !prev)}
           icon={<IoMdArrowRoundBack />}
           circle
@@ -81,22 +89,21 @@ const ConversationContainer = ({
         <input
           className="w-0 grow"
           type="text"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing)
+              submit();
+          }}
           value={message}
+          aria-label="Message"
+          placeholder="Write a message"
           onChange={(e) => setMessage(e.target.value)}
         />
         <Button
           className="rotate-45"
-          onClick={() =>
-            sendMessage(
-              socket,
-              message,
-              conferenceId,
-              setMessage,
-              setConversations
-            )
-          }
+          label="Send"
           icon={<BsFillSendFill />}
-          disabled={!message}
+          onClick={submit}
+          disabled={!message.trim()}
           circle
         />
       </div>
@@ -104,4 +111,4 @@ const ConversationContainer = ({
   );
 };
 
-export default memo(ConversationContainer);
+export default ConversationContainer;

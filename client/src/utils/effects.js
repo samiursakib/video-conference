@@ -1,209 +1,80 @@
-import { useState, useEffect } from 'react';
-import { io } from 'socket.io-client';
-import { Peer } from 'peerjs';
+import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
+import { createCalls } from "./calls";
 
-import { getMedia } from './helper';
+const url = new URL(
+  process.env.REACT_APP_SERVER_URL ||
+    (process.env.NODE_ENV === "development"
+      ? "http://localhost:8080"
+      : window.location.origin),
+);
 
-const host = 'https://video-conference-server-ncpz.onrender.com';
-// const host = 'http://localhost:80';
-
-export const useSocketInitialization = (socketUsername) => {
+export function useConference() {
   const [socket, setSocket] = useState(null);
-  const [peer, setPeer] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [joinedRooms, setJoinedRooms] = useState([]);
+  const [conferenceId, setConferenceId] = useState("");
+  const [conversations, setConversations] = useState({});
+  const [call, setCall] = useState({ status: "" });
+  const [controller, setController] = useState(null);
   useEffect(() => {
-    const newSocket = io(host);
-    newSocket.username = socketUsername;
-    newSocket.avatarUrl = `images/avatar${
-      Math.floor(Math.random() * 5) + 1
-    }.png`;
-    newSocket.on('connect', () => {
-      const newPeer = new Peer(newSocket.id);
-      setPeer(newPeer);
+    const s = io(url.origin);
+    s.avatarUrl =
+      "images/avatar" + (1 + Math.floor(Math.random() * 5)) + ".png";
+    const calls = createCalls(s, url, setCall, setConferenceId);
+    setController(calls);
+    setSocket(s);
+    s.on("connect", () => {
+      if (s.username) s.emit("changeData", s.username);
     });
-    setSocket(newSocket);
-    return () => newSocket.close();
-  }, []);
-  return { socket, setSocket, peer, setPeer };
-};
-
-export const useSetUsername = (socket, socketUsername) => {
-  const [runSetUsername, setRunSetUsername] = useState(false);
-  useEffect(() => {
-    if (runSetUsername) {
-      socket.username = socketUsername;
-      socket.emit('changeData', socketUsername);
-      setRunSetUsername(false);
-    }
-  }, [runSetUsername, socket, socketUsername]);
-  return { runSetUsername, setRunSetUsername };
-};
-
-export const useSocketEventListener = (
-  socket,
-  peer,
-  setPeersOnConference,
-  setPeerIdsOnConference,
-  setAvailableUsers,
-  setAvailableRooms,
-  setConferenceId,
-  setCallOthersTriggered,
-  setTransited,
-  calls,
-  setCalls,
-  setConversations,
-  setSocketsData
-) => {
-  useEffect(() => {
-    let ignore = false;
-    socket?.on('receiveMessage', (msg, from, room) => {
-      let temp = socket.id === room ? from : room;
-      if (!ignore) {
-        setConversations((prev) => {
-          const oldConversation = temp in prev ? prev[temp] : [];
-          const newConversation = [
-            ...oldConversation,
-            {
-              sender: from,
-              message: msg,
-              time: new Date().toLocaleString(),
-            },
-          ];
-          return { ...prev, [temp]: newConversation };
-        });
-      }
+    s.on("directory", (people, list) => {
+      setUsers(people);
+      setRooms(list);
     });
-    socket?.on('receiveMediaTrackChangedControls', (controls, from) => {
-      setSocketsData((prev) =>
-        prev.map((s) => (from === s.id ? { ...s, controls } : s))
-      );
+    s.on("receiveMessage", (message, sender, to) => {
+      const key = to === s.id ? sender : to;
+      setConversations((prev) => ({
+        ...prev,
+        [key]: [
+          ...(Object.hasOwn(prev, key) ? prev[key] : []),
+          { sender, message },
+        ],
+      }));
     });
-    socket?.on('joinRoomAlert', (socketId, room) => {
-      //
+    s.on("disconnect", () => {
+      setRooms([]);
+      setUsers([]);
+      setJoinedRooms([]);
+      setConferenceId("");
     });
-    socket?.on('leaveRoomAlert', (socketId, room) => {
-      alert(`${socketId} left the room ${room}`);
-    });
-    socket?.on('receivePeersOnConference', (peersOnConference) => {
-      // setPeersOnConference(peersOnConference);
-    });
-    socket?.on('receiveData', (data) => {
-      setAvailableUsers(data.users);
-      setAvailableRooms(data.rooms);
-    });
-    socket?.on('peerEndCall', (peerId) => {
-      calls[peerId]?.close();
-      setCalls((prev) =>
-        Object.keys(prev)
-          .filter((key) => key !== peerId)
-          .reduce((obj, key) => ({ ...obj, [key]: prev[key] }), {})
-      );
-      setPeersOnConference((prev) => {
-        if (Object.keys(prev).length === 1) {
-          setCallOthersTriggered(false);
-          setTransited(false);
-          return {};
-        }
-        return Object.keys(prev)
-          .filter((key) => key !== peerId)
-          .reduce((obj, key) => ({ ...obj, [key]: prev[key] }), {});
-      });
-    });
-    socket?.on(
-      'receiveCallOthersTriggered',
-      (peerIds, conferenceId, caller) => {
-        setConferenceId(socket.id === conferenceId ? caller : conferenceId);
-        setCallOthersTriggered(true);
-        setPeerIdsOnConference([...peerIds]);
-      }
-    );
-    socket?.on('leaveCallAlert', (leftPeerId) => {
-      //
-    });
-    socket?.on('updateData', (fetchedSocketsData) => {
-      setSocketsData(fetchedSocketsData);
-      // console.log('effect: ', fetchedSocketsData);
-    });
-    socket?.emit('fetchData');
-    peer?.on('call', async (call) => {
-      try {
-        setTransited(true);
-        const selfStream = await getMedia();
-        setPeersOnConference((prev) => ({ ...prev, [peer.id]: selfStream }));
-        call.answer(selfStream);
-        call.on('stream', (remoteStream) => {
-          console.log(call.peer, remoteStream);
-          setPeersOnConference((prev) => ({
-            ...prev,
-            [call.peer]: remoteStream,
-          }));
-        });
-        call.on('close', () => {
-          selfStream.getTracks().forEach((track) => {
-            console.log(track);
-            track.stop();
-            console.log(track);
-            return track;
-          });
-          console.log('effect');
-        });
-        call.on('error', (e) => console.log('error in peer call'));
-        setCalls((prev) => ({ ...prev, [call.peer]: call }));
-      } catch (e) {
-        console.log('error while receiving call');
-      }
-    });
+    const close = () => {
+      calls.end();
+      s.disconnect();
+    };
+    const restore = (e) => {
+      if (e.persisted) s.connect();
+    };
+    window.addEventListener("pagehide", close);
+    window.addEventListener("pageshow", restore);
     return () => {
-      ignore = true;
+      window.removeEventListener("pagehide", close);
+      window.removeEventListener("pageshow", restore);
+      close();
+      s.removeAllListeners();
     };
-  }, [socket, peer]);
-};
-
-export const useCallOthers = (
-  socket,
-  peer,
-  callOthersTriggered,
-  peersOnConference,
-  peerIdsOnConference,
-  setPeersOnConference,
-  setCalls,
-  setTransited
-) => {
-  useEffect(() => {
-    const callOthers = async () => {
-      if (callOthersTriggered) {
-        setTransited(true);
-        const selfStream = await getMedia();
-        // console.log(peer.id, selfStream);
-        setPeersOnConference((prev) => ({ ...prev, [peer.id]: selfStream }));
-        console.log('peerIdsOnConference: ', peerIdsOnConference);
-        for (const remotePeer of peerIdsOnConference) {
-          console.log('*', remotePeer);
-          if (remotePeer === peer.id) continue;
-          const call = peer.call(remotePeer, selfStream);
-          call?.on('stream', (remoteStream) => {
-            console.log(remotePeer, remoteStream);
-            setPeersOnConference((prev) => ({
-              ...prev,
-              [remotePeer]: remoteStream,
-            }));
-          });
-          call?.on('close', () => {
-            selfStream.getTracks().forEach((track) => {
-              console.log(track);
-              track.stop();
-              console.log(track);
-              return track;
-            });
-            console.log('action');
-          });
-          call?.on('error', (e) => {
-            console.log('error on call in action', e);
-            console.error(e);
-          });
-          setCalls((prev) => ({ ...prev, [remotePeer]: call }));
-        }
-      }
-    };
-    callOthers();
-  }, [callOthersTriggered, peer]);
-};
+  }, []);
+  return {
+    socket,
+    users,
+    rooms,
+    joinedRooms,
+    setJoinedRooms,
+    conferenceId,
+    setConferenceId,
+    conversations,
+    setConversations,
+    call,
+    controller,
+  };
+}
