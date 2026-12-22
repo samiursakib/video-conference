@@ -1,8 +1,8 @@
-const fetchData = (io) => {
-  const sids = io.of('/').adapter.sids;
+export const fetchData = (io) => {
+  const sids = io.of("/").adapter.sids;
   const users = Array.from(sids.keys());
   let rooms = [];
-  for (const [id, _] of io.of('/').adapter.rooms.entries()) {
+  for (const [id, _] of io.of("/").adapter.rooms.entries()) {
     if (users.indexOf(id) === -1) rooms.push(id);
   }
   return {
@@ -11,8 +11,8 @@ const fetchData = (io) => {
   };
 };
 
-const fetchPeersOnConference = (io, socketId, conferenceId) => {
-  const rooms = io.of('/').adapter.rooms;
+export const fetchPeersOnConference = (io, socketId, conferenceId) => {
+  const rooms = io.of("/").adapter.rooms;
   let temp = [];
   for (const [id, value] of rooms.entries()) {
     if (id === conferenceId) {
@@ -24,9 +24,7 @@ const fetchPeersOnConference = (io, socketId, conferenceId) => {
   return temp;
 };
 
-const fetchSocketsData = async (io) => {
+export const fetchSocketsData = async (io) => {
   const fetchedSockets = await io.fetchSockets();
   return fetchedSockets.map((s) => s.data);
 };
-
-module.exports = { fetchData, fetchPeersOnConference, fetchSocketsData };
