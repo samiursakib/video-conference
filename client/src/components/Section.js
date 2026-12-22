@@ -7,7 +7,6 @@ import Button from "./Button";
 const Section = ({
   socket,
   setConferenceId,
-  setTransited,
   socketsData,
   title,
   list,
@@ -19,7 +18,6 @@ const Section = ({
 }) => {
   const [room, setRoom] = useState("");
   const enterConference = (conferenceId) => {
-    setTransited(true);
     setConferenceId(conferenceId);
   };
   return (
@@ -32,16 +30,23 @@ const Section = ({
               className="w-0 grow"
               type="text"
               value={room}
+              maxLength={80}
+              aria-label="Room name"
+              placeholder="New room name"
               onChange={(e) => setRoom(e.target.value)}
             />
             <Button
-              // action={'Create'}
+              label="Create room"
               onClick={() => {
-                joinRoom(socket, room, setJoinedRooms);
+                joinRoom(socket, room.trim(), setJoinedRooms);
                 setRoom("");
               }}
               icon={<MdLibraryAdd />}
-              disabled={!room}
+              disabled={
+                !room.trim() ||
+                joinedRooms.includes(room.trim()) ||
+                socketsData.some((s) => s.id === room.trim())
+              }
               circle
             />
           </div>
@@ -49,19 +54,19 @@ const Section = ({
       </div>
       {list?.length ? (
         <ul className="py-2 flex flex-col bg-lightblue shadow-md rounded-lg">
-          {list.map((item, index) => (
+          {list.map((item) => (
             <li
               className="flex justify-between items-center pl-4 pr-2 rounded-md transition-all duration"
-              key={index}
+              key={item}
             >
-              <span className="text-md">
+              <span className="text-md min-w-0">
                 {!forRooms ? findSocket(socketsData, item)?.username : item}
               </span>
               {forRooms ? (
                 <span>
                   {!joinedRooms?.some((r) => r === item) ? (
                     <Button
-                      // action={'Join'}
+                      label="Join"
                       onClick={() => joinRoom(socket, item, setJoinedRooms)}
                       icon={<MdJoinFull />}
                       circle
@@ -69,13 +74,13 @@ const Section = ({
                   ) : (
                     <div className="flex space-x-2">
                       <Button
-                        // action={'Enter'}
+                        label="Enter"
                         onClick={() => enterConference(item)}
                         icon={<IoEnter />}
                         circle
                       />
                       <Button
-                        // action={'Leave'}
+                        label="Leave"
                         onClick={() => leaveRoom(socket, item, setJoinedRooms)}
                         icon={<IoLogOut />}
                         circle
@@ -86,7 +91,7 @@ const Section = ({
               ) : (
                 <span>
                   <Button
-                    // action={'Enter'}
+                    label="Enter"
                     onClick={() => enterConference(item)}
                     icon={<IoEnter />}
                     disabled={false}

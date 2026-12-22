@@ -1,60 +1,72 @@
-import { AiFillMessage } from "react-icons/ai";
-import { IoMdArrowRoundBack } from "react-icons/io";
-import { MdCall, MdCallEnd } from "react-icons/md";
-import { endCall, startCall } from "../utils/actions";
-import Button from "./Button";
-
-const Controls = ({
-  setTransited,
-  setIsConversationOpen,
-  socket,
-  conferenceId,
-  calls,
-  setCalls,
-  setCallOthersTriggered,
-  setPeersOnConference,
-  isOnCall,
-}) => {
+import {
+  MdArrowBack,
+  MdCall,
+  MdCallEnd,
+  MdChat,
+  MdMic,
+  MdMicOff,
+  MdVideocam,
+  MdVideocamOff,
+} from "react-icons/md";
+export default function Controls({
+  chat,
+  toggleChat,
+  back,
+  active,
+  start,
+  end,
+  local,
+  toggle,
+}) {
   return (
-    <div className="pt-2 basis-16 flex flex-col items-center gap-4 border-l border-slate-700">
-      <Button
-        onClick={() => setTransited(false)}
-        icon={<IoMdArrowRoundBack />}
-        disabled={false}
-        circle
-      />
-      <Button
-        onClick={() => setIsConversationOpen((prev) => !prev)}
-        icon={<AiFillMessage />}
-        circle
-      />
-      {!isOnCall ? (
-        <Button
-          onClick={async () => await startCall(socket, conferenceId)}
-          icon={<MdCall />}
-          disabled={false}
-          circle
-        />
-      ) : (
-        <Button
-          className="bg-[#c92a2a]/70 hover:bg-[#c92a2a]"
-          onClick={() =>
-            endCall(
-              socket,
-              calls,
-              setCalls,
-              conferenceId,
-              setCallOthersTriggered,
-              setPeersOnConference,
-            )
-          }
-          icon={<MdCallEnd />}
-          disabled={false}
-          circle
-        />
+    <nav aria-label="Call controls">
+      <button aria-label="Back" title="Back" onClick={back}>
+        <MdArrowBack />
+      </button>
+      {local && (
+        <>
+          <button
+            aria-label="Microphone"
+            title="Microphone"
+            aria-pressed={local.audio}
+            onClick={() => toggle("audio")}
+          >
+            {local.audio ? <MdMic /> : <MdMicOff />}
+          </button>
+          <button
+            aria-label="Camera"
+            title="Camera"
+            aria-pressed={local.video}
+            onClick={() => toggle("video")}
+          >
+            {local.video ? <MdVideocam /> : <MdVideocamOff />}
+          </button>
+        </>
       )}
-    </div>
+      <button
+        className={active ? "danger" : "primary"}
+        onClick={active ? end : start}
+      >
+        {active ? (
+          <>
+            <MdCallEnd />
+            End
+          </>
+        ) : (
+          <>
+            <MdCall />
+            Call
+          </>
+        )}
+      </button>
+      <button
+        aria-label="Chat"
+        title="Chat"
+        aria-expanded={chat}
+        onClick={toggleChat}
+      >
+        <MdChat />
+      </button>
+    </nav>
   );
-};
-
-export default Controls;
+}

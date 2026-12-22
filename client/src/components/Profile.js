@@ -29,15 +29,18 @@ const Profile = ({
           }}
           className="w-0 grow pl-2"
           type="text"
+          aria-label="Profile name"
+          maxLength={60}
           value={socketUsername}
           onChange={(e) => setSocketUsername(e.target.value)}
           disabled={hiddenEditInput}
         />
         <Button
+          label={hiddenEditInput ? "Edit name" : "Save profile"}
           className="w-10 h-10"
           onClick={hiddenEditInput ? handleStartEditInput : handleStopEditInput}
           icon={!hiddenEditInput ? <ImCheckmark /> : <RiEditBoxFill />}
-          disabled={!socketUsername}
+          disabled={!hiddenEditInput && !socketUsername}
           circle
         />
       </div>

@@ -1,197 +1,134 @@
-import {
-  useCallOthers,
-  useSetUsername,
-  useSocketEventListener,
-  useSocketInitialization,
-} from "./utils/effects";
-
+import { useState } from "react";
+import { useConference } from "./utils/effects";
 import { joinRoom, leaveRoom } from "./utils/actions";
-
 import PeerVideo from "./components/PeerVideo";
 import Profile from "./components/Profile";
 import Section from "./components/Section";
 import Title from "./components/Title";
-
-import { useState } from "react";
 import Controls from "./components/Controls";
 import ConversationContainer from "./components/ConversationContainer";
 import Modal from "./components/Modal";
 import UsernameModal from "./components/UsernameModal";
+import CallerModal from "./components/CallerModal";
 import "./output.css";
-import { findSocket } from "./utils/helper";
 
-function App() {
-  const [calls, setCalls] = useState({});
-  const [room, setRoom] = useState("");
-  const [availableUsers, setAvailableUsers] = useState([]);
-  const [availableRooms, setAvailableRooms] = useState([]);
-  const [joinedRooms, setJoinedRooms] = useState([]);
-  const [conferenceId, setConferenceId] = useState("");
-  const [transited, setTransited] = useState(false);
-  const [peersOnConference, setPeersOnConference] = useState({});
-  const [peerIdsOnConference, setPeerIdsOnConference] = useState([]);
-  const [callOthersTriggered, setCallOthersTriggered] = useState(false);
-  const [socketUsername, setSocketUsername] = useState("");
-  const [isConversationOpen, setIsConversationOpen] = useState(true);
-  const [conversations, setConversations] = useState({});
-  const [socketsData, setSocketsData] = useState([]);
-  const [isModalOpen, setIsModalOpen] = useState(true);
-
-  const { socket, setSocket, peer, setPeer } =
-    useSocketInitialization(socketUsername);
-  const { runSetUsername, setRunSetUsername } = useSetUsername(
+export default function App() {
+  const {
     socket,
-    socketUsername,
-  );
-  useSocketEventListener(
-    socket,
-    peer,
-    setPeersOnConference,
-    setPeerIdsOnConference,
-    setAvailableUsers,
-    setAvailableRooms,
-    setConferenceId,
-    setCallOthersTriggered,
-    setTransited,
-    calls,
-    setCalls,
-    setConversations,
-    setSocketsData,
-  );
-  useCallOthers(
-    socket,
-    peer,
-    callOthersTriggered,
-    peersOnConference,
-    peerIdsOnConference,
-    setPeersOnConference,
-    setCalls,
-    setTransited,
-  );
-
-  const commonProps = {
-    socket,
-    setConferenceId,
-    peersOnConference,
-    setPeersOnConference,
-    setTransited,
-    room,
-    setRoom,
-    socketsData,
-    joinRoom,
+    users,
+    rooms,
+    joinedRooms,
     setJoinedRooms,
+    conferenceId,
+    setConferenceId,
+    conversations,
+    setConversations,
+    call,
+    controller,
+  } = useConference();
+  const [chat, setChat] = useState(true);
+  const [name, setName] = useState("");
+  const [modal, setModal] = useState(true);
+  if (!socket) return null;
+  const label = (id) => users.find((u) => u.id === id)?.username || id;
+  function save() {
+    socket.username = name.trim() || "Guest";
+    setName(socket.username);
+    socket.emit("changeData", socket.username);
+  }
+  const profile = {
+    socketUsername: name,
+    setSocketUsername: setName,
+    setRunSetUsername: save,
+  };
+  const common = {
+    socket,
+    setConferenceId,
+    socketsData: users,
+    joinRoom,
     leaveRoom,
     joinedRooms,
+    setJoinedRooms,
   };
-  const usersProps = {
-    ...commonProps,
-    title: "Users",
-    list: availableUsers.filter((u) => u !== socket.id),
-    forRooms: false,
-  };
-  const roomsProps = {
-    ...commonProps,
-    title: "Rooms",
-    list: availableRooms,
-    forRooms: true,
-  };
-  const foundSocket = findSocket(socketsData, conferenceId);
-  const titleProps = {
-    socketId: socket?.id,
-    socketUsername: socket?.username,
-    conference: !foundSocket
-      ? conferenceId
-      : foundSocket?.username === "username"
-        ? foundSocket?.id
-        : foundSocket?.username,
-    transited,
-  };
-  const profileProps = {
-    avatarUrl: socket?.avatarUrl,
-    username: socket?.username,
-    socketUsername,
-    setSocketUsername,
-    setRunSetUsername,
-  };
-  const conversationContainerProps = {
-    conversations,
-    conferenceId,
-    socketsData,
-    socket,
-    setConversations,
-  };
-  const controlsProps = {
-    setTransited,
-    setIsConversationOpen,
-    socket,
-    conferenceId,
-    calls,
-    setCalls,
-    setCallOthersTriggered,
-    setPeersOnConference,
-    isOnCall: Object.keys(peersOnConference).length !== 0,
-  };
-  console.log(peersOnConference, socketsData);
-
+  const inCall = call.active && !call.incoming;
   return (
-    <div className="w-full h-screen mx-auto bg-blue text-white text-2xl sm:text-xl bg-black">
-      <div className="flex flex-col h-full">
-        <Title {...titleProps} />
-        <div className="grow flex flex-col">
-          {!transited ? (
-            <div className="p-4 sm:p-0 flex flex-col">
-              <Profile {...profileProps} />
-              <div className="w-full sm:w-3/5 max-w-5xl mx-auto basis-[calc(100vh-8rem)] overflow-auto">
-                <div className="grow flex flex-col">
-                  <Section {...usersProps} />
-                  <Section {...roomsProps} />
+    <main className="flex flex-col h-dvh">
+      <Title
+        socketId={socket.id}
+        socketUsername={socket.username}
+        conference={label(conferenceId)}
+        transited={!!conferenceId}
+      />
+      {!conferenceId ? (
+        <section className="p-4 overflow-auto">
+          <Profile {...profile} avatarUrl={socket.avatarUrl} />
+          <div className="sm:w-3/5 max-w-5xl mx-auto">
+            <Section
+              {...common}
+              title="Users"
+              list={users.map((u) => u.id).filter((id) => id !== socket.id)}
+            />
+            <Section {...common} title="Rooms" list={rooms} forRooms />
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="workspace">
+            <section className="stage">
+              <div role="status">
+                {(call.target === conferenceId && call.status) ||
+                  "Ready to call"}
+              </div>
+              {!!call.tiles?.length && (
+                <div className="tiles" data-count={call.tiles.length}>
+                  {call.tiles.map((tile) => (
+                    <PeerVideo key={tile.id} {...tile} name={label(tile.id)} />
+                  ))}
                 </div>
-              </div>
-            </div>
-          ) : (
-            <div className="grow flex">
-              <div className="w-2/3 flex flex-wrap justify-around items-center">
-                {Object.keys(peersOnConference).length !== 0 ? (
-                  Object.keys(peersOnConference).map((key) => {
-                    const foundSocket = findSocket(socketsData, key);
-                    return (
-                      <PeerVideo
-                        key={key}
-                        peer={
-                          foundSocket?.username === "username"
-                            ? foundSocket?.id
-                            : foundSocket?.username
-                        }
-                        stream={peersOnConference[key]}
-                        own={foundSocket?.id === socket?.id}
-                        socket={socket}
-                        conferenceId={conferenceId}
-                        controls={foundSocket?.controls}
-                        setSocketsData={setSocketsData}
-                      />
-                    );
-                  })
-                ) : (
-                  <div className="">No one is here</div>
-                )}
-              </div>
-              <ConversationContainer {...conversationContainerProps} />
-              <Controls {...controlsProps} />
-            </div>
-          )}
-        </div>
-      </div>
-      <Modal isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen}>
-        {/* <CallerModal /> */}
-        <UsernameModal
-          socketUsername={socketUsername}
-          setSocketUsername={setSocketUsername}
-          setRunSetUsername={setRunSetUsername}
-          setIsModalOpen={setIsModalOpen}
-        />
+              )}
+            </section>
+            {chat && (
+              <ConversationContainer
+                key={conferenceId}
+                {...{ socket, conferenceId, conversations, setConversations }}
+                socketsData={users}
+              />
+            )}
+          </div>
+          <Controls
+            chat={chat}
+            toggleChat={() => setChat(!chat)}
+            back={() => {
+              controller.end();
+              setConferenceId("");
+              setChat(true);
+            }}
+            active={inCall}
+            start={() => {
+              if (window.innerWidth < 760) setChat(false);
+              controller.start(conferenceId);
+            }}
+            end={() => controller.end()}
+            toggle={controller.toggle}
+            local={call.tiles?.find((t) => t.own)}
+          />
+        </>
+      )}
+      <Modal isModalOpen={modal} setIsModalOpen={setModal}>
+        <UsernameModal {...profile} setIsModalOpen={setModal} />
       </Modal>
-    </div>
+      {call.incoming && (
+        <CallerModal
+          name={label(call.host)}
+          room={rooms.includes(call.target) ? call.target : null}
+          accept={() => {
+            setModal(false);
+            if (window.innerWidth < 760) setChat(false);
+            controller.accept();
+          }}
+          reject={() => controller.end("Declined")}
+        />
+      )}
+    </main>
   );
 }
-
-export default App;

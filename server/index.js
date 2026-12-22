@@ -1,127 +1,90 @@
+import { fileURLToPath } from "node:url";
 import express from "express";
-import http from "http";
-import serverless from "serverless-http";
+import http from "node:http";
+import { ExpressPeerServer } from "peer";
+import { WebSocketServer } from "ws";
 import { Server } from "socket.io";
-
-import {
-  fetchData,
-  fetchPeersOnConference,
-  fetchSocketsData,
-} from "./utils.js";
-
-const port = process.env.PORT || 8080;
+import { leave, registerCalls } from "./utils.js";
 
 const app = express();
 const server = http.createServer(app);
+const origin = (process.env.CLIENT_ORIGINS || "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim());
 const io = new Server(server, {
-  cors: {
-    origin: [
-      "https://video-conference-client.vercel.app",
-      "http://localhost:3000",
-    ],
-    methods: ["GET", "POST"],
-  },
+  cors: { origin },
+  allowRequest: (req, done) =>
+    done(null, !req.headers.origin || origin.includes(req.headers.origin)),
 });
+app.use(
+  "/peer",
+  ExpressPeerServer(server, {
+    path: "/",
+    corsOptions: { origin },
+    // The default PeerJS upgrade listener also rejects Socket.IO upgrades.
+    // Dispatch only PeerJS requests here so both transports can share a port.
+    createWebSocketServer({ path }) {
+      const peers = new WebSocketServer({ noServer: true, path });
+      server.on("upgrade", (req, socket, head) => {
+        if (!peers.shouldHandle(req)) return;
+        if (req.headers.origin && !origin.includes(req.headers.origin))
+          return socket.destroy();
+        peers.handleUpgrade(req, socket, head, (ws) =>
+          peers.emit("connection", ws, req),
+        );
+      });
+      return peers;
+    },
+  }),
+);
+if (process.env.SERVE_CLIENT === "1")
+  app.use(
+    express.static(fileURLToPath(new URL("../client/build/", import.meta.url))),
+  );
+app.get("/", (_, res) => res.json({ status: "ok" }));
 
-io.on("connection", async (socket) => {
-  console.log("new user connected: ", socket.id);
-  socket.data.id = socket.id;
-  socket.data.username = "username";
-  socket.data.controls = { audioTrackEnabled: true, videoTrackEnabled: true };
-  const data = fetchData(io);
-  const fetchedSocketsData = await fetchSocketsData(io);
-  io.emit("receiveData", data);
-  io.emit("updateData", fetchedSocketsData);
-
-  socket.on("sendMessage", (msg, to) => {
-    console.log("message from: ", socket.id);
-    socket.broadcast.to(to).emit("receiveMessage", msg, socket.id, to);
+function publish() {
+  const users = Array.from(io.sockets.sockets.values(), (s) => s.data);
+  const rooms = [...io.of("/").adapter.rooms.keys()].filter(
+    (id) => !io.sockets.sockets.has(id),
+  );
+  io.emit("directory", users, rooms);
+}
+io.on("connection", (socket) => {
+  socket.data = { id: socket.id, username: "username" };
+  registerCalls(io, socket);
+  socket.on("changeData", (name) => {
+    if (typeof name !== "string" || !name.trim()) return;
+    socket.data.username = name.trim().slice(0, 60);
+    publish();
   });
-
-  socket.on("sendMediaTrackChangedControls", (controls, to) => {
-    console.log("controls changed of ", socket.id, " to ", controls);
-    socket.data.controls = controls;
-    socket.broadcast
-      .to(to)
-      .emit("receiveMediaTrackChangedControls", controls, socket.id, to);
+  socket.on("sendMessage", (msg, to) => {
+    if (typeof msg !== "string" || typeof to !== "string") return;
+    if (socket.rooms.has(to) || io.sockets.sockets.has(to))
+      socket.to(to).emit("receiveMessage", msg, socket.id, to);
   });
   socket.on("joinRoom", (room) => {
+    if (
+      typeof room !== "string" ||
+      !room.trim() ||
+      room.length > 80 ||
+      io.sockets.sockets.has(room)
+    )
+      return;
     socket.join(room);
-    const data = fetchData(io);
-    io.emit("receiveData", data);
-    socket.broadcast.to(room).emit("joinRoomAlert", socket.id, room);
+    publish();
   });
-
   socket.on("leaveRoom", (room) => {
+    if (!socket.rooms.has(room) || room === socket.id) return;
+    if (socket.call?.room === room) leave(socket);
     socket.leave(room);
-    const data = fetchData(io);
-    io.emit("receiveData", data);
-    socket.broadcast.to(room).emit("leaveRoomAlert", socket.id, room);
+    publish();
   });
-
-  socket.on("fetchData", () => {
-    const data = fetchData(io);
-    socket.emit("receiveData", data);
-  });
-
-  socket.on("callOthersTriggered", (socketId, conferenceId) => {
-    const peersOnConference = fetchPeersOnConference(
-      io,
-      socketId,
-      conferenceId,
-    );
-    console.log("peersOnConference: ", peersOnConference);
-    io.to(conferenceId).emit(
-      "receiveCallOthersTriggered",
-      peersOnConference,
-      conferenceId,
-      socketId,
-    );
-  });
-
-  socket.on("endCall", (peerId, room) => {
-    console.log("ended call by ", peerId, " from ", room);
-    socket.broadcast.to(room).emit("peerEndCall", peerId);
-  });
-
-  socket.on("changeData", async (socketUsername) => {
-    socket.data.id = socket.id;
-    socket.data.username = socketUsername;
-    // socket.data.controls = { audioTrackEnabled, videoTrackEnabled };
-    const fetchedSocketsData = await fetchSocketsData(io);
-    console.log(fetchedSocketsData);
-    io.emit("updateData", fetchedSocketsData);
-  });
-
-  socket.on("forceDisconnect", () => {
-    socket.disconnect(true);
-  });
-
-  socket.on("disconnect", () => {
-    const data = fetchData(io);
-    io.emit("receiveData", data);
-    console.log("user has left from server", socket.id);
-  });
-
-  // ask a ques on github for cleaner way
-  // socket.onAny((event) => {
-  //   console.log(${event} fired);
-  //   const data = fetchData(io);
-  //   console.log(data);
-  //   io.emit('receiveData', data);
-  // });
+  socket.on("disconnect", publish);
+  publish();
 });
-
-const router = express.Router();
-
-router.get("/", (req, res) => {
-  res.json({ message: "hello" });
+server.listen(process.env.PORT || 8080, process.env.HOST, () => {
+  if (process.env.HOST === "127.0.0.1")
+    origin.push("http://127.0.0.1:" + server.address().port);
+  process.send?.(server.address().port);
 });
-
-app.use("/", router);
-
-server.listen(port, () => {
-  console.log(`Server running at port: ${port}`);
-});
-
-export default serverless(app);

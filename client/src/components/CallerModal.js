@@ -1,41 +1,25 @@
-import { MdCall, MdCallEnd } from "react-icons/md";
-import Button from "./Button";
-
-const CallingAnimation = () => {
-  const dot = (
-    <div className="flex gap-1 my-4 justify-center">
-      <div className="mr-2 text-xl">Calling</div>
-      <div className="mt-4 w-1 h-1 bg-white rounded-full animate-[callingDot_1s_ease-in-out_infinite] animat"></div>
-      <div className="mt-4 w-1 h-1 bg-white rounded-full animate-[callingDot_1s_ease-in-out_infinite_200ms]"></div>
-      <div className="mt-4 w-1 h-1 bg-white rounded-full animate-[callingDot_1s_ease-in-out_infinite_400ms]"></div>
-    </div>
-  );
-  return dot;
-};
-
-const CallerModal = () => {
+import { useEffect, useRef } from "react";
+export default function CallerModal({ name, room, accept, reject }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
   return (
-    <>
-      <div className="text-center font-bold">Sakib</div>
-      <CallingAnimation />
-      <div className="flex justify-evenly gap-8">
-        <Button
-          className="bg-[#399948]/70 hover:bg-[#57a063]"
-          onClick={() => {}}
-          icon={<MdCall />}
-          disabled={false}
-          circle
-        />
-        <Button
-          className="bg-[#c92a2a]/70 hover:bg-[#c92a2a]"
-          onClick={() => {}}
-          icon={<MdCallEnd />}
-          disabled={false}
-          circle
-        />
+    <dialog ref={ref} onCancel={reject} aria-label="Incoming call">
+      <p className="text-teal-300">Incoming video call</p>
+      <h2 className="text-2xl font-semibold my-3">{name}</h2>
+      <p>{room ? "Group call in " + room : "Private call"}</p>
+      <p className="my-4 text-sm text-slate-300">
+        Accept to share your camera and microphone.
+      </p>
+      <div className="flex gap-4 justify-center">
+        <button className="danger" onClick={reject}>
+          Reject
+        </button>
+        <button className="primary" onClick={accept}>
+          Accept
+        </button>
       </div>
-    </>
+    </dialog>
   );
-};
-
-export default CallerModal;
+}
