@@ -68,7 +68,7 @@ async function open(name) {
   }, !!process.env.TEST_TURN_URLS);
   await p.goto(process.env.TEST_URL || "http://localhost:3000");
   await p.getByLabel("Your name").fill(name);
-  await button(p, "Save name");
+  await button(p, "Save");
   return p;
 }
 async function check(p, n) {
@@ -140,19 +140,26 @@ try {
     b = await open("Ben"),
     c = await open("Cal");
   await row(a, "Ben");
+  await send(a, "Private hello", []);
+  await send(a, "Another message", []);
+  const unread = b.getByLabel("2 unread messages");
+  await unread.waitFor();
   await row(b, "Ann");
-  await send(a, "Private hello", [b]);
+  await b.getByText("Private hello", { exact: true }).waitFor();
+  await button(b, "Back");
+  assert.equal(await b.locator(".unread-count").count(), 0);
+  await row(b, "Ann");
   await button(a, "Chat");
   assert.equal(await a.locator(".chat").count(), 0);
   await button(a, "Chat");
-  await button(a, "Call");
+  await button(a, "Video call");
   await b.getByRole("dialog").waitFor();
   assert.equal(await b.evaluate(() => streams.length), 0);
-  await button(b, "Reject");
+  await button(b, "Decline");
   await status(a, "Declined");
   await check(a, 0);
   console.log("Private chat, consent and rejection passed");
-  await button(a, "Call");
+  await button(a, "Video call");
   await button(b, "Accept");
   await Promise.all([a, b].map((p) => check(p, 2)));
   for (const [label, kind] of [
@@ -185,14 +192,14 @@ try {
   await Promise.all([a, b].map((p) => check(p, 0)));
   console.log("Private media, controls and cleanup passed");
   await a.evaluate(() => (window.deny = true));
-  await button(a, "Call");
+  await button(a, "Video call");
   await status(a, "Allow camera");
   await check(a, 0);
   await a.evaluate(() => {
     window.deny = false;
     window.delay = true;
   });
-  await button(a, "Call");
+  await button(a, "Video call");
   await a.waitForFunction(() => window.release);
   await button(a, "Back");
   await a.evaluate(() => {
@@ -207,7 +214,7 @@ try {
   for (const p of [b, c]) await row(p, "Studio", "Join");
   for (const p of pages) await row(p, "Studio");
   await send(a, "Group hello", [b, c]);
-  await button(a, "Call");
+  await button(a, "Video call");
   await button(b, "Accept");
   await button(c, "Accept");
   await Promise.all(pages.map((p) => check(p, 3)));
@@ -244,7 +251,7 @@ try {
   await button(b, "End");
   await Promise.all(pages.map((p) => check(p, 0)));
   console.log("Group hangup and remaining pair passed");
-  await button(a, "Call");
+  await button(a, "Video call");
   await button(b, "Accept");
   await button(c, "Reject");
   await check(a, 2);
@@ -259,7 +266,7 @@ try {
   await a.getByText("No rooms available").waitFor();
   assert.equal(await a.locator("li").filter({ hasText: "Ben" }).count(), 0);
   await row(a, "Cal");
-  await button(a, "Call");
+  await button(a, "Video call");
   await button(c, "Accept");
   await check(c, 2);
   await c.close();

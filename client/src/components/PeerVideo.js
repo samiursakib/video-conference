@@ -21,7 +21,7 @@ export default function PeerVideo({ name, stream, own, audio, video }) {
         muted={!!own}
         className={video ? "" : "invisible"}
       />
-      {!video && <span>Camera off</span>}
+      {!video && <span className="audio-participant">{name.slice(0, 1).toUpperCase()}</span>}
       <figcaption>
         {!audio && <MdMicOff aria-label="Muted" />}
         {name}

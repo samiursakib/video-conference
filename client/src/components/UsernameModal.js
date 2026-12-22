@@ -1,45 +1,21 @@
-import { useEffect, useRef } from "react";
-import { ImCheckmark } from "react-icons/im";
-import Button from "./Button";
-
-const UsernameModal = ({
-  socketUsername,
-  setSocketUsername,
-  setRunSetUsername,
-  setIsModalOpen,
-}) => {
-  const inputRef = useRef(null);
-  useEffect(() => {
-    inputRef.current.focus();
-  }, []);
+export default function UsernameModal({
+  socketUsername, setSocketUsername, setRunSetUsername, setIsModalOpen,
+}) {
   return (
-    <div>
-      <div className="text-center font-bold">Set your username</div>
-      <div className="mt-8 flex">
-        <input
-          ref={inputRef}
-          aria-label="Your name"
-          maxLength={60}
-          style={{ fontSize: "16px", padding: "10px 15px" }}
-          className="min-w-0 grow mr-2"
-          type="text"
-          value={socketUsername}
-          onChange={(e) => setSocketUsername(e.target.value)}
-        />
-        <Button
-          label="Save name"
-          className="w-10 h-10"
-          onClick={() => {
-            setRunSetUsername(true);
-            setIsModalOpen(false);
-          }}
-          icon={<ImCheckmark />}
-          disabled={!socketUsername}
-          circle
-        />
+    <form onSubmit={event => {
+      event.preventDefault();
+      setRunSetUsername();
+      setIsModalOpen(false);
+    }}>
+      <h2 id="name-title">What should people call you?</h2>
+      <p>Your display name appears in the lobby and on calls.</p>
+      <label htmlFor="display-name">Your name</label>
+      <input id="display-name" value={socketUsername} maxLength={60}
+        onChange={event => setSocketUsername(event.target.value)} />
+      <div className="dialog-actions">
+        <button type="button" onClick={() => setIsModalOpen(false)}>Cancel</button>
+        <button className="primary" disabled={!socketUsername.trim()}>Save</button>
       </div>
-    </div>
+    </form>
   );
-};
-
-export default UsernameModal;
+}

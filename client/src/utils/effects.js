@@ -10,11 +10,15 @@ const url = new URL(
 );
 
 export function useConference() {
+  const [connection, setConnection] = useState("Connecting…");
   const [socket, setSocket] = useState(null);
   const [users, setUsers] = useState([]);
   const [rooms, setRooms] = useState([]);
+  const [roomCalls, setRoomCalls] = useState([]);
+  const [roomCounts, setRoomCounts] = useState({});
   const [joinedRooms, setJoinedRooms] = useState([]);
   const [conferenceId, setConferenceId] = useState("");
+  const [unread, setUnread] = useState({});
   const [conversations, setConversations] = useState({});
   const [call, setCall] = useState({ status: "" });
   const [controller, setController] = useState(null);
@@ -25,15 +29,26 @@ export function useConference() {
     const calls = createCalls(s, url, setCall, setConferenceId);
     setController(calls);
     setSocket(s);
+    s.on("connect_error", () => setConnection("Offline"));
     s.on("connect", () => {
+      setConnection("Online");
       if (s.username) s.emit("changeData", s.username);
     });
-    s.on("directory", (people, list) => {
+    s.on("registered", data => {
+      s.username = data.username;
+    });
+    s.on("directory", (people, list, activeCalls = [], counts = {}) => {
       setUsers(people);
       setRooms(list);
+      setRoomCalls(activeCalls);
+      setRoomCounts(counts);
     });
     s.on("receiveMessage", (message, sender, to) => {
-      const key = to === s.id ? sender : to;
+      const privateMessage = to === s.id;
+      const key = privateMessage ? sender : to;
+      if (privateMessage) {
+        setUnread(prev => ({ ...prev, [sender]: (prev[sender] || 0) + 1 }));
+      }
       setConversations((prev) => ({
         ...prev,
         [key]: [
@@ -43,7 +58,10 @@ export function useConference() {
       }));
     });
     s.on("disconnect", () => {
+      setConnection("Offline");
       setRooms([]);
+      setRoomCalls([]);
+      setRoomCounts({});
       setUsers([]);
       setJoinedRooms([]);
       setConferenceId("");
@@ -66,12 +84,17 @@ export function useConference() {
   }, []);
   return {
     socket,
+    connection,
     users,
     rooms,
+    roomCalls,
+    roomCounts,
     joinedRooms,
     setJoinedRooms,
     conferenceId,
     setConferenceId,
+    unread,
+    setUnread,
     conversations,
     setConversations,
     call,

@@ -28,3 +28,7 @@ export const leaveRoom = (socket, room, setJoinedRooms) => {
 export const scrollToLastMessage = (elem) => {
   elem.current?.scrollIntoView({ behavior: "smooth" });
 };
+
+export const joinActiveCall = (socket, room) => {
+  socket.emit("joinActiveCall", room);
+};
