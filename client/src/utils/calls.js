@@ -14,11 +14,11 @@ function mediaError(error) {
 export function createCalls(socket, url, render, enter) {
   let active;
   let requested;
-  function start(target) {
+  function start(target, media = "video") {
     if (!socket.connected || active || requested) return;
-    requested = target;
-    render({ target, active: true, status: "Calling" });
-    socket.emit("start", target);
+    requested = { target, media };
+    render({ target, media, active: true, status: "Calling" });
+    socket.emit("start", target, media);
   }
   function update(status) {
     const c = active;
@@ -28,6 +28,7 @@ export function createCalls(socket, url, render, enter) {
       incoming: c.incoming,
       host: c.host,
       target: c.target,
+      media: c.media,
       active: true,
       tiles: [...c.tiles.values()],
     });
@@ -36,7 +37,7 @@ export function createCalls(socket, url, render, enter) {
   function end(status = "Disconnected", notify = true) {
     const c = active;
     if (requested) {
-      render({ status, target: requested });
+      render({ status, target: requested.target });
       requested = null;
     }
     if (!c) return;
@@ -100,7 +101,7 @@ export function createCalls(socket, url, render, enter) {
     update("Connecting");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+        video: c.media === "video",
         audio: { echoCancellation: true },
       });
       if (active !== c) return stop(stream);
@@ -113,7 +114,7 @@ export function createCalls(socket, url, render, enter) {
         id: socket.id,
         stream,
         audio: true,
-        video: true,
+        video: c.media === "video",
         own: true,
       });
       update();
@@ -163,7 +164,7 @@ export function createCalls(socket, url, render, enter) {
 
   socket.on("invitation", (invite) => {
     // Back or End may have been pressed while the server was replying.
-    if (invite.host === socket.id && requested !== invite.target) {
+    if (invite.host === socket.id && requested?.target !== invite.target) {
       socket.emit("hangup", invite.id);
       return;
     }
@@ -174,7 +175,7 @@ export function createCalls(socket, url, render, enter) {
       tiles: new Map(),
       members: new Map(),
     };
-    if (active.incoming) update("Incoming call");
+    if (active.incoming && !active.directJoin) update("Incoming call");
     else accept();
   });
   socket.on("expect", (id, member, ack) => ack(add(id, member, false)));
@@ -202,7 +203,7 @@ export function createCalls(socket, url, render, enter) {
     if (active?.id === id) end(status, false);
   });
   socket.on("unavailable", (target) => {
-    if (requested === target) end("Unavailable", false);
+    if (requested?.target === target) end("Unavailable", false);
   });
   socket.on("disconnect", () => end("Disconnected", false));
 

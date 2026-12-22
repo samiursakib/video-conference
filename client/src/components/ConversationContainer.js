@@ -41,6 +41,7 @@ const ConversationContainer = ({
       aria-label="Conversation"
       className="chat flex flex-col border-l border-slate-700"
     >
+      <h2 className="chat-title">Chat</h2>
       <div
         className="min-h-0 grow overflow-auto relative"
         ref={conversationContainer}

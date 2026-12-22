@@ -20,29 +20,43 @@ export function iceServers() {
   return servers;
 }
 
-// A socket belongs to at most one call, including pending invitations.
+// A room call remains active while at least one participant is connected.
 export function leave(socket, reason = "Disconnected") {
   const call = socket.call;
   if (!call) return;
   clearTimeout(socket.deadline);
   socket.call = null;
   call.members.delete(socket);
-  const notify = (s) => s.emit("ended", call.id, reason);
-  notify(socket);
+  socket.emit("ended", call.id, reason);
+
+  if (call.room && call.members.size > 0 && call.started) {
+    if (call.host === socket) {
+      call.host = call.members.keys().next().value;
+    }
+    for (const member of call.members.keys()) {
+      member.emit("left", call.id, socket.id);
+    }
+    call.onChange?.();
+    return;
+  }
+
   if (call.members.size < 2 || (socket === call.host && !call.started)) {
     for (const member of call.members.keys()) {
       clearTimeout(member.deadline);
       member.call = null;
-      notify(member);
+      member.emit("ended", call.id, reason);
     }
     call.members.clear();
+    call.onChange?.();
   } else {
-    for (const member of call.members.keys())
+    for (const member of call.members.keys()) {
       member.emit("left", call.id, socket.id);
+    }
+    call.onChange?.();
   }
 }
 
-function invite(socket, call) {
+function invite(socket, call, directJoin = false) {
   socket.call = call;
   call.members.set(socket, null);
   socket.peerId = randomUUID();
@@ -51,14 +65,37 @@ function invite(socket, call) {
     id: call.id,
     host: call.host.id,
     target: call.room || (socket === call.host ? call.target : call.host.id),
+    media: call.media,
+    directJoin,
     peerId: socket.peerId,
     iceServers: iceServers(),
   });
 }
 
-export function registerCalls(io, socket) {
-  socket.on("start", (target) => {
-    if (socket.call || typeof target !== "string") return;
+function findActiveRoomCall(io, room) {
+  const participants = io.of("/").adapter.rooms.get(room);
+  if (!participants) return null;
+  for (const id of participants) {
+    const call = io.sockets.sockets.get(id)?.call;
+    if (call?.room === room && call.members.get(call.host)) return call;
+  }
+  return null;
+}
+
+export function hasActiveRoomCall(io, room) {
+  return Boolean(findActiveRoomCall(io, room));
+}
+
+export function joinActiveRoomCall(io, socket, room) {
+  const call = findActiveRoomCall(io, room);
+  if (!socket.data.named || socket.call || !call) return false;
+  invite(socket, call, true);
+  return true;
+}
+
+export function registerCalls(io, socket, onChange = () => {}) {
+  socket.on("start", (target, media) => {
+    if (socket.call || !socket.data.named || typeof target !== "string" || !["audio","video"].includes(media)) return;
     const room =
       socket.rooms.has(target) && target !== socket.id ? target : null;
     const ids = room ? io.of("/").adapter.rooms.get(room) : [target];
@@ -72,10 +109,13 @@ export function registerCalls(io, socket) {
       host: socket,
       room,
       target,
+      media,
     };
     // Wait for the caller to acquire media before ringing anyone else.
     call.recipients = available;
+    call.onChange = onChange;
     invite(socket, call);
+    onChange();
   });
 
   socket.on("ready", (id, peerId) => {
@@ -100,8 +140,9 @@ export function registerCalls(io, socket) {
       call.recipients = [];
       if (call.members.size === 1) return leave(socket, "Unavailable");
     }
-    const current = { id: socket.id, peerId, audio: true, video: true };
+    const current = { id: socket.id, peerId, audio: true, video: call.media === "video" };
     call.members.set(socket, current);
+    call.onChange?.();
     for (const [other, member] of call.members) {
       if (!member || socket === other) continue;
       call.started = true;
@@ -117,7 +158,7 @@ export function registerCalls(io, socket) {
   socket.on("controls", (id, audio, video) => {
     const call = socket.call;
     const member = call?.members.get(socket);
-    if (!member || id !== call.id) return;
+    if (!member || id !== call.id || !socket.data.named) return;
     Object.assign(member, { audio: !!audio, video: !!video });
     for (const other of call.members.keys()) other.emit("controls", id, member);
   });

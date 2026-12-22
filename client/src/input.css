@@ -196,3 +196,90 @@ dialog::backdrop {
     grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 }
+.name-gate { flex: 1; display: grid; place-items: center; padding: 24px; text-align: center; }
+.name-gate-content { max-width: 480px; }
+.gate-icon { display: grid; place-items: center; margin: 0 auto 20px; width: 64px; height: 64px; border-radius: 20px; background: #ece7ff; color: #5748bc; font-size: 34px; }
+.name-gate h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 750; letter-spacing: -.045em; }
+.name-gate p { color: #66647d; margin-top: 10px; }
+.audio-participant { display: grid; place-items: center; width: clamp(70px, 12vw, 140px); aspect-ratio: 1; border-radius: 50%; background: #5b4ac0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 700; }
+:root{font-family:"Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif;color:#20213b;background:#f5f4fb}
+.app{height:100dvh;display:flex;flex-direction:column;background:#f5f4fb;color:#20213b}
+.app.in-conference{background:#161525;color:#f8f7ff}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex:none;padding:10px clamp(14px,4vw,48px);background:#201e37;color:white}
+.brand,.connection{display:flex;align-items:center;gap:10px;font-weight:650}
+.brand>span{background:#a89af4;color:#201e37;padding:8px;border-radius:12px;font-size:20px}
+.connection{flex:none;font-size:.875rem}.connection>span{width:8px;height:8px;border-radius:50%;background:#ffd392}
+.connection[data-online=true]>span{background:#83dec3}.conference-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby{width:min(100%,1140px);margin-inline:auto;padding:clamp(18px,5vw,64px);overflow:auto}
+.lobby-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 20px;margin-bottom:32px}
+.lobby h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:750;line-height:1;letter-spacing:-.055em}
+.lobby-intro p{grid-column:1/-1}.lobby p{color:#66647d}
+.identity{display:flex;align-items:center;gap:10px;background:white;border:1px solid #deddec;padding:8px 12px;border-radius:12px}
+.initial{display:grid;place-items:center;background:#ece7ff;color:#453590;border-radius:12px;width:36px;height:36px;flex:none;font-weight:700}
+.lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.directory{background:white;border:1px solid #deddec;border-radius:18px;overflow:hidden}
+.directory h2{display:flex;gap:10px;align-items:center;padding:18px 20px;border-bottom:1px solid #deddec;font-size:1.15rem;font-weight:700}
+.directory h2 svg{color:#5748bc}.directory h2 span{margin-left:auto;color:#66647d;font-size:.9rem}
+.directory form,.directory li{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.directory li+li{border-top:1px solid #deddec}.directory input{flex:1;width:0}
+.lobby input,.name-dialog input{background:#f9f8fc;border:1px solid #a9a6bf;color:#20213b;border-radius:9px;padding:10px}
+.directory button,.dialog-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 12px;min-height:44px;border-radius:10px;font-weight:650;white-space:nowrap}
+.directory button:not(.primary),.dialog-actions button:not(.primary){background:#f0edf9;color:#3d2e83}
+.directory-name{flex:1;min-width:0}.unread-count{min-width:26px;padding:2px 7px;border-radius:999px;background:#5748bc;color:white;text-align:center;font-size:.8rem;font-weight:700}
+.directory-empty{min-height:172px;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:20px}
+.directory-empty svg{font-size:30px;color:#5748bc;margin-bottom:6px}
+.primary{background:#5748bc;color:white}.danger{background:#cf334c;color:white}
+.name-dialog{margin:auto;width:min(440px,94vw);max-width:none;padding:28px;background:white;color:#20213b;border:0;border-radius:20px;box-shadow:0 24px 80px #11152a55;text-align:left}
+.name-dialog::backdrop{background:#111827bb}
+.name-dialog h2{font-size:1.5rem;font-weight:720;line-height:1.2}
+.name-dialog p{color:#66647d;margin-block:8px 18px}
+.name-dialog label{display:block;margin-bottom:6px;font-weight:600}
+.name-dialog input{width:100%}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.name-gate{flex:1;display:grid;place-items:center;padding:24px;text-align:center}
+.name-gate-content{max-width:480px}.gate-icon{display:grid;place-items:center;margin:0 auto 20px;width:64px;height:64px;border-radius:20px;background:#ece7ff;color:#5748bc;font-size:34px}
+.name-gate h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:750;letter-spacing:-.045em}.name-gate p{color:#66647d;margin-top:10px}
+.audio-participant{display:grid;place-items:center;width:clamp(70px,12vw,140px);aspect-ratio:1;border-radius:50%;background:#5b4ac0;font-size:clamp(2rem,6vw,4rem);font-weight:700}
+@media(max-width:759px){.lobby-grid{grid-template-columns:minmax(0,1fr);gap:16px}.lobby-intro{gap:10px;margin-bottom:20px}.topbar{min-height:56px}.in-conference .brand{font-size:0;gap:0}.chat{width:100%}.stage:not(:has(video)){flex:1}}
+
+.gate-name-button { margin: 22px auto 0; min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; }
+
+/* Call room layout */
+.app.in-conference { background: #11121b; }
+.app.in-conference .topbar { background: #191a27; border-bottom: 1px solid #292a3b; }
+.app.in-conference .workspace { gap: 0; }
+.app.in-conference .stage { position: relative; padding: 20px 24px; justify-content: stretch; }
+.app.in-conference .stage > [role="status"] { flex: none; align-self: center; width: auto; padding: 7px 14px; border: 1px solid #39364d; border-radius: 999px; background: #222131; color: #d9d3f4; font-size: .85rem; }
+.app.in-conference .stage-empty { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.app.in-conference .stage-empty > svg { display: grid; box-sizing: content-box; width: 34px; height: 34px; padding: 17px; border-radius: 22px; background: #302a4c; color: #c3b4ff; font-size: 34px; }
+.app.in-conference .stage-empty h1 { color: #f8f7ff; font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: -.035em; }
+.app.in-conference .stage-empty p { max-width: 34ch; color: #aaa7bb; }
+.app.in-conference .tiles { flex: 1; min-height: 0; padding: 8px 0 0; overflow: auto; align-content: center; }
+.app.in-conference .tiles figure { min-height: 180px; border: 1px solid #343246; border-radius: 18px; background: #20202d; }
+.app.in-conference .chat { flex: none; display: flex; border: 0; border-left: 1px solid #2d2d40; background: #191a27; padding: 0 14px; }
+.app.in-conference .chat-title { flex: none; border-color: #2d2d40; padding: 16px 8px; }
+.app.in-conference nav { flex: none; min-height: 82px; border-top: 1px solid #2b2a3b; background: #191a27; }
+.app.in-conference nav button { min-width: 48px; height: 48px; border-radius: 15px; }
+.app.in-conference nav .primary { background: #7664e8; color: white; }
+.app.in-conference nav .danger { background: #c84461; color: white; }
+.app.in-conference .primary:hover { background: #8978f3; }
+.app.in-conference .chat input { background: #222330; border-color: #464457; color: #fff; }
+@media(max-width:759px) {
+ .app.in-conference .stage { padding: 12px; }
+ .app.in-conference .chat { width: 100%; flex: 1; min-height: 0; }
+ .app.in-conference nav { min-height: 72px; padding: 8px; gap: 8px; }
+ .app.in-conference nav button { min-width: 44px; padding-inline: 10px; font-size: .85rem; }
+ .app.in-conference .tiles figure { min-height: 0; }
+}
+
+.directory li { flex-wrap: wrap; }
+
+.room-call-indicator { display: grid; place-items: center; width: 34px; height: 34px; flex: none; color: #5748bc; }
+.room-call-indicator svg { font-size: 20px; animation: call-pulse 1.8s ease-in-out infinite; }
+@keyframes call-pulse { 0%, 100% { opacity: .55; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .room-call-indicator svg { animation: none; opacity: 1; } }
+.stage-join-call { min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 700; }
+.app.in-conference .tiles figcaption { left: 12px; bottom: 12px; min-height: 36px; padding: 7px 12px; border-radius: 12px; }
+.app.in-conference .stage { gap: 14px; }
+.app.in-conference .stage > [role="status"] { margin: 0; }
+.app.in-conference .tiles { padding-top: 0; }
