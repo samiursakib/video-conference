@@ -16,8 +16,7 @@ You may also see any lint errors in the console.
 
 ### `npm test`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Builds the app and runs the Playwright call suite with an isolated local signaling server and simulated media. See the [repository instructions](../README.md#regression-checks) for browser installation, visible tests, TURN verification and physical device checks.
 
 ### `npm run build`
 
